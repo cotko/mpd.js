@@ -153,7 +153,24 @@ For higher level API module check out [mpd-api](https://github.com/cotko/mpd-api
   
 * #### mpd.cmd(name, [args]) or overloaded *mpd.cmd(name, ...args)*
 
-  Convert name/args pair into a Command.
+  Convert name/args pair into a Command. Every argument is quoted and escaped
+  for the protocol (`"…"`, with `\` and `"` escaped), so file names and
+  other values can be passed as they are.
+
+* #### mpd.escapeArg(arg)
+
+  Quote a single argument the way `cmd` does, for building command strings
+  by hand.
+
+* #### mpd.escapeFilterValue(value)
+
+  Quote a value inside a [filter expression](https://mpd.readthedocs.io/en/latest/protocol.html#filters)
+  (`'…'`, with `\`, `'` and `"` escaped). Pass the whole expression to `cmd` as one argument:
+  ```js
+  const { cmd, escapeFilterValue } = mpd
+  await client.sendCommand(
+    cmd('find', `(artist == ${escapeFilterValue("Guns N' Roses")})`))
+  ```
 
 
 ###### Parsers

@@ -19,6 +19,20 @@ export declare namespace MPD {
     static Command: typeof Command;
     static cmd: typeof Command.cmd;
 
+    /**
+     * Quotes one command argument the way MPD expects: `"…"` with `\` and `"`
+     * escaped. (`cmd()` does this for every argument.)
+     */
+    static escapeArg: (arg: string | number) => string;
+
+    /**
+     * Quotes a value inside a filter expression: `'…'` with `\`, `'` and `"`
+     * escaped. Pass the whole expression to `cmd()` as one argument.
+     * @example
+     *  mpd.cmd('find', `(artist == ${mpd.escapeFilterValue("Guns N' Roses")})`)
+     */
+    static escapeFilterValue: (value: string | number) => string;
+
     static normalizeKeys: typeof Parsers.normalizeKeys;
     static autoparseValues: typeof Parsers.autoparseValues;
 
@@ -42,7 +56,7 @@ export declare namespace MPD {
     /**
      * Sends a MPD command string
      */
-    sendCommand (command: string): Promise<string>;
+    sendCommand (command: string | Command): Promise<string>;
 
     /**
      * Sends multiple MPD commands wrapped between command list begin and end
@@ -108,11 +122,11 @@ export declare namespace MPD {
   }
 
   class Command {
-    constructor(name: string, args?: string[]);
-    constructor(name: string, ...args: string[]);
+    constructor(name: string, args?: (string | number)[]);
+    constructor(name: string, ...args: (string | number)[]);
 
     name: string;
-    args: string[];
+    args: (string | number)[];
 
     /**
      * Helpful command for sending commands to MPD server.
@@ -123,7 +137,7 @@ export declare namespace MPD {
      *    mpd.cmd('search', ['(artist contains "Empire")', 'group', 'album'])
      *  )
      */
-    static cmd (name: string, args?: string[]): Command;
+    static cmd (name: string, args?: (string | number)[]): Command;
 
     /**
      * Helpful command for sending commands to MPD server.
@@ -134,7 +148,7 @@ export declare namespace MPD {
      *    mpd.cmd('search', '(artist contains "Empire")', 'group', 'album')
      *  )
      */
-    static cmd (name: string, ...args: string[]): Command;
+    static cmd (name: string, ...args: (string | number)[]): Command;
   }
 
   namespace Parsers {
